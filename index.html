@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#D4537E">
+<title>Gelinlik ERP</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --pink: #D4537E; --pink-d: #993556; --pink-l: #FBEAF0;
+    --teal: #1D9E75; --teal-d: #0F6E56; --teal-l: #E1F5EE;
+    --amber: #BA7517; --amber-d: #854F0B; --amber-l: #FAEEDA;
+    --blue: #378ADD; --blue-d: #185FA5; --blue-l: #E6F1FB;
+    --green: #639922; --green-d: #3B6D11; --green-l: #EAF3DE;
+    --red: #E24B4A; --red-d: #A32D2D; --red-l: #FCEBEB;
+    --bg: #ffffff; --bg2: #f5f5f3; --bg3: #eeede9;
+    --text: #1a1a18; --text2: #6b6b67; --text3: #9e9d99;
+    --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.18);
+    --radius: 8px; --radius-lg: 12px; --radius-xl: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a; --bg2: #252523; --bg3: #2e2e2b;
+      --text: #f0efe9; --text2: #a0a09a; --text3: #6b6b66;
+      --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.18);
+    }
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); font-size: 15px; line-height: 1.5; -webkit-tap-highlight-color: transparent; }
+
+  /* LAYOUT */
+  .app { max-width: 480px; margin: 0 auto; background: var(--bg3); min-height: 100dvh; position: relative; padding-bottom: 68px; }
+
+  /* HEADER */
+  .header { background: var(--pink); color: white; padding: 14px 16px 14px; display: flex; align-items: center; gap: 10px; border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+  .header-title { font-size: 19px; font-weight: 600; flex: 1; }
+  .header-date { font-size: 11px; opacity: 0.82; margin-top: 1px; }
+  .hbtn { background: transparent; border: 1px solid rgba(255,255,255,0.6); color: white; border-radius: var(--radius); padding: 6px 11px; font-size: 13px; cursor: pointer; font-weight: 500; white-space: nowrap; }
+
+  /* NAV */
+  .nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; display: flex; background: var(--bg); border-top: 0.5px solid var(--border); padding-bottom: env(safe-area-inset-bottom); z-index: 100; }
+  .nb { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border: none; background: transparent; cursor: pointer; font-size: 10px; color: var(--text2); transition: color .15s; }
+  .nb.active { color: var(--pink); }
+  .nb svg { width: 20px; height: 20px; }
+
+  /* PAGES */
+  .page { display: none; padding: 14px; }
+  .page.active { display: block; }
+
+  /* TYPOGRAPHY */
+  .sec { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .06em; margin: 18px 0 8px; }
+
+  /* CARDS */
+  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 10px; }
+
+  /* METRICS */
+  .mg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 4px; }
+  .met { background: var(--bg2); border-radius: var(--radius); padding: 12px; }
+  .ml { font-size: 12px; color: var(--text2); margin-bottom: 3px; }
+  .mv { font-size: 22px; font-weight: 600; }
+
+  /* ROWS */
+  .row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+  .row:last-child { border-bottom: none; }
+  .ri { flex: 1; min-width: 0; }
+  .rn { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rd { font-size: 12px; color: var(--text2); margin-top: 1px; }
+  .rt { font-size: 12px; font-weight: 500; min-width: 42px; color: var(--text2); }
+
+  /* BADGES */
+  .badge { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: var(--radius); font-weight: 500; white-space: nowrap; }
+  .bs { background: var(--pink-l); color: var(--pink-d); }
+  .bk { background: var(--teal-l); color: var(--teal-d); }
+  .ba { background: var(--amber-l); color: var(--amber-d); }
+  .bb { background: var(--blue-l); color: var(--blue-d); }
+  .bo { background: var(--green-l); color: var(--green-d); }
+  .bte { background: var(--red-l); color: var(--red-d); }
+
+  /* AVATAR */
+  .av { width: 38px; height: 38px; border-radius: 50%; background: var(--pink-l); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 12px; color: var(--pink-d); flex-shrink: 0; }
+
+  /* BUTTONS */
+  .btn-p { background: var(--pink); color: white; border: none; border-radius: var(--radius); padding: 11px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 10px; transition: opacity .15s; }
+  .btn-p:active { opacity: .85; }
+  .btn-del { background: transparent; color: var(--text3); border: none; font-size: 20px; cursor: pointer; padding: 0 4px; line-height: 1; flex-shrink: 0; }
+  .btn-del:active { color: var(--red); }
+
+  /* SEARCH */
+  .sb { display: flex; align-items: center; gap: 8px; background: var(--bg2); border-radius: var(--radius); padding: 9px 12px; margin-bottom: 10px; border: 0.5px solid var(--border); }
+  .sb input { border: none; background: transparent; font-size: 14px; flex: 1; color: var(--text); outline: none; }
+
+  /* FILTER BAR */
+  .fltbar { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .fltbar button { cursor: pointer; border: none; }
+
+  /* FORMS */
+  .fg { margin-bottom: 12px; }
+  .fl { font-size: 13px; color: var(--text2); margin-bottom: 5px; display: block; }
+  input[type=text], input[type=tel], input[type=number], input[type=date], input[type=time], select, textarea {
+    width: 100%; padding: 10px 12px; border: 0.5px solid var(--border2); border-radius: var(--radius);
+    font-size: 14px; background: var(--bg); color: var(--text); outline: none; font-family: inherit;
+    -webkit-appearance: none; appearance: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--pink); }
+  textarea { resize: vertical; min-height: 72px; }
+
+  /* FINANCE */
+  .fi-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+  .fi-row:last-child { border-bottom: none; }
+  .ft { font-size: 15px; font-weight: 600; }
+  .ft.plus { color: var(--teal); }
+  .ft.minus { color: var(--red); }
+
+  /* PROGRESS */
+  .pb { height: 5px; background: var(--bg2); border-radius: 3px; margin-top: 5px; overflow: hidden; }
+  .pf { height: 100%; border-radius: 3px; }
+
+  /* KAR KARTI */
+  .kar-card { background: var(--teal-l); border: 0.5px solid var(--teal); border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+
+  /* MODAL / BOTTOM SHEET */
+  .ov { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; align-items: flex-end; justify-content: center; }
+  .ov.open { display: flex; }
+  .sheet { background: var(--bg); border-radius: var(--radius-xl) var(--radius-xl) 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); width: 100%; max-width: 480px; max-height: 90dvh; overflow-y: auto; }
+  .handle { width: 36px; height: 4px; background: var(--border2); border-radius: 2px; margin: 0 auto 16px; }
+  .mt { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #1D9E75; color: white; padding: 9px 18px; border-radius: var(--radius); font-size: 13px; font-weight: 500; z-index: 300; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; padding: 28px 16px; color: var(--text2); font-size: 14px; }
+
+  /* DETAIL PANEL */
+  .detail-panel { display: none; position: fixed; inset: 0; background: var(--bg3); z-index: 150; overflow-y: auto; max-width: 480px; left: 50%; transform: translateX(-50%); }
+  .detail-panel.open { display: block; }
+  .dp-header { background: var(--pink); color: white; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .dp-back { background: transparent; border: none; color: white; font-size: 22px; cursor: pointer; padding: 0 4px; line-height: 1; }
+  .dp-title { font-size: 17px; font-weight: 600; flex: 1; }
+  .dp-body { padding: 16px; }
+  .dp-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 0.5px solid var(--border); font-size: 14px; }
+  .dp-row:last-child { border-bottom: none; }
+  .dp-label { color: var(--text2); }
+  .dp-val { font-weight: 500; text-align: right; }
+  .dp-av { width: 56px; height: 56px; border-radius: 50%; background: var(--pink-l); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; color: var(--pink-d); margin: 0 auto 14px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div style="flex:1;">
+      <div class="header-title">Gelinlik ERP</div>
+      <div class="header-date" id="hdate"></div>
+    </div>
+    <button class="hbtn" onclick="openOv('randevu')">+ Randevu</button>
+  </div>
+
+  <!-- ANA SAYFA -->
+  <div class="page active" id="pg-ana">
+    <div class="mg" id="metrikler"></div>
+    <div class="sec">Bugünkü randevular</div>
+    <div class="card" id="bugunList"></div>
+    <div class="sec">Yaklaşan düğünler</div>
+    <div class="card" id="teslimList"></div>
+  </div>
+
+  <!-- MÜŞTERİLER -->
+  <div class="page" id="pg-mus">
+    <div class="sb">
+      <svg viewBox="0 0 20 20" fill="none" style="width:16px;height:16px;flex-shrink:0;color:var(--text2);"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M15 15l-2-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <input type="text" placeholder="Müşteri ara..." oninput="renderMus(this.value)">
+    </div>
+    <div class="fltbar">
+      <button class="badge bs" onclick="musFilter='satis';renderMus()">Satış</button>
+      <button class="badge bk" onclick="musFilter='kiralama';renderMus()">Kiralama</button>
+      <button class="badge ba" onclick="musFilter='atolye';renderMus()">Atölye</button>
+      <button class="badge" style="background:var(--bg2);color:var(--text2);border:0.5px solid var(--border);" onclick="musFilter='';renderMus()">Tümü</button>
+    </div>
+    <div class="card" id="musList"></div>
+    <button class="btn-p" onclick="openOv('musteri')">+ Yeni müşteri ekle</button>
+  </div>
+
+  <!-- STOK -->
+  <div class="page" id="pg-stok">
+    <div class="mg" id="stokMet"></div>
+    <div class="sec">Gelinlik stoku</div>
+    <div class="card" id="stokList"></div>
+    <div class="sec">Atölye siparişleri</div>
+    <div class="card" id="atolyeList"></div>
+    <button class="btn-p" onclick="openOv('urun')">+ Ürün ekle</button>
+  </div>
+
+  <!-- FİNANS -->
+  <div class="page" id="pg-fin">
+    <div class="mg" id="finMet"></div>
+    <div class="kar-card" id="karCard"></div>
+    <div class="sec">Son işlemler</div>
+    <div class="card" id="islemList"></div>
+    <button class="btn-p" onclick="openOv('islem')">+ İşlem ekle</button>
+  </div>
+
+</div><!-- /app -->
+
+<!-- BOTTOM NAV -->
+<nav class="nav">
+  <button class="nb active" id="nb-ana" onclick="goPage('ana',this)">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M3 12L12 4l9 8v8a1 1 0 01-1 1H5a1 1 0 01-1-1v-8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><rect x="9" y="14" width="6" height="7" rx="1" stroke="currentColor" stroke-width="1.6"/></svg>
+    Ana sayfa
+  </button>
+  <button class="nb" id="nb-mus" onclick="goPage('mus',this)">
+    <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.6"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    Müşteriler
+  </button>
+  <button class="nb" id="nb-stok" onclick="goPage('stok',this)">
+    <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 7V5a4 4 0 018 0v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    Stok
+  </button>
+  <button class="nb" id="nb-fin" onclick="goPage('fin',this)">
+    <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v1m0 8v1M9.5 9.5C9.5 8.67 10.17 8 11 8h2a1.5 1.5 0 010 3h-2a1.5 1.5 0 000 3h2a1 1 0 011 1 1 1 0 01-1 1h-2a1.5 1.5 0 01-1.5-1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    Finans
+  </button>
+</nav>
+
+<!-- RANDEVU MODAL -->
+<div class="ov" id="ov-randevu" onclick="closeOvOut(event,'randevu')">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="mt">Yeni randevu</div>
+    <div class="fg"><label class="fl">Müşteri adı *</label><input id="r-ad" type="text" placeholder="Ad Soyad"></div>
+    <div class="fg"><label class="fl">Tarih *</label><input id="r-tarih" type="date"></div>
+    <div class="fg"><label class="fl">Saat *</label><input id="r-saat" type="time"></div>
+    <div class="fg"><label class="fl">Randevu türü</label>
+      <select id="r-tur">
+        <option value="satis">Satış — ilk deneme</option>
+        <option value="satis">Satış — prova</option>
+        <option value="kiralama">Kiralama — teslim</option>
+        <option value="kiralama">Kiralama — iade</option>
+        <option value="atolye">Atölye — kontrol</option>
+        <option value="satis">Aksesuar seçimi</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Not</label><input id="r-not" type="text" placeholder="Opsiyonel..."></div>
+    <button class="btn-p" onclick="saveRandevu()">Kaydet</button>
+  </div>
+</div>
+
+<!-- MÜŞTERİ MODAL -->
+<div class="ov" id="ov-musteri" onclick="closeOvOut(event,'musteri')">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="mt">Yeni müşteri</div>
+    <div class="fg"><label class="fl">Ad Soyad *</label><input id="m-ad" type="text" placeholder="Müşteri adı"></div>
+    <div class="fg"><label class="fl">Telefon</label><input id="m-tel" type="tel" placeholder="0 (5XX) XXX XX XX"></div>
+    <div class="fg"><label class="fl">Düğün tarihi</label><input id="m-tarih" type="date"></div>
+    <div class="fg"><label class="fl">Hizmet türü</label>
+      <select id="m-tur">
+        <option value="satis">Satış</option>
+        <option value="kiralama">Kiralama</option>
+        <option value="atolye">Atölye dikimi</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Beden</label><input id="m-beden" type="text" placeholder="36 / 38 / 40..."></div>
+    <div class="fg"><label class="fl">Durum</label>
+      <select id="m-durum">
+        <option value="bekliyor">Bekliyor</option>
+        <option value="onaylı">Onaylı</option>
+        <option value="teslim">Teslim edildi</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Not</label><textarea id="m-not" placeholder="Ölçüler, tercihler..."></textarea></div>
+    <button class="btn-p" onclick="saveMusteri()">Kaydet</button>
+  </div>
+</div>
+
+<!-- ÜRÜN MODAL -->
+<div class="ov" id="ov-urun" onclick="closeOvOut(event,'urun')">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="mt">Ürün ekle</div>
+    <div class="fg"><label class="fl">Ürün kodu</label><input id="u-kod" type="text" placeholder="Örn: A-145"></div>
+    <div class="fg"><label class="fl">Ürün adı *</label><input id="u-ad" type="text" placeholder="Model adı"></div>
+    <div class="fg"><label class="fl">Beden / Renk</label><input id="u-beden" type="text" placeholder="38 · Beyaz"></div>
+    <div class="fg"><label class="fl">Durum</label>
+      <select id="u-durum">
+        <option value="mevcut-satis">Mevcut — Satış</option>
+        <option value="mevcut-kira">Mevcut — Kira</option>
+        <option value="kirada">Kirada</option>
+        <option value="atolye">Atölyede</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Fiyat (₺)</label><input id="u-fiyat" type="number" placeholder="0"></div>
+    <button class="btn-p" onclick="saveUrun()">Kaydet</button>
+  </div>
+</div>
+
+<!-- İŞLEM MODAL -->
+<div class="ov" id="ov-islem" onclick="closeOvOut(event,'islem')">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="mt">Finansal işlem ekle</div>
+    <div class="fg"><label class="fl">Tür</label>
+      <select id="i-tur">
+        <option value="gelir">Gelir — Satış</option>
+        <option value="gelir">Gelir — Kira</option>
+        <option value="gelir">Gelir — Atölye</option>
+        <option value="gider">Gider — Tedarik</option>
+        <option value="gider">Gider — Kira</option>
+        <option value="gider">Gider — Diğer</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Tutar (₺) *</label><input id="i-tutar" type="number" placeholder="0"></div>
+    <div class="fg"><label class="fl">Açıklama</label><input id="i-aciklama" type="text" placeholder="Müşteri adı veya açıklama"></div>
+    <div class="fg"><label class="fl">Tarih *</label><input id="i-tarih" type="date"></div>
+    <button class="btn-p" onclick="saveIslem()">Kaydet</button>
+  </div>
+</div>
+
+<!-- MÜŞTERİ DETAY PANELİ -->
+<div class="detail-panel" id="detayPanel">
+  <div class="dp-header">
+    <button class="dp-back" onclick="closeDetay()">&#8592;</button>
+    <div class="dp-title" id="dpTitle">Müşteri Detayı</div>
+  </div>
+  <div class="dp-body" id="dpBody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'gelinerp_v2';
+let db = { randevular: [], musteriler: [], urunler: [], islemler: [] };
+let musFilter = '';
+const AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const GUNLER = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const TODAY = new Date();
+const TODAYSTR = TODAY.toISOString().slice(0, 10);
+
+function load() {
+  try { const s = localStorage.getItem(KEY); if (s) db = JSON.parse(s); } catch(e) {}
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e) {}
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+function toast(msg, err) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = err ? '#E24B4A' : '#1D9E75';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function formatDate(s) {
+  if (!s) return '';
+  const d = new Date(s + 'T00:00:00');
+  return d.getDate() + ' ' + AYLAR[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+function initials(ad) {
+  return (ad || '').split(' ').slice(0, 2).map(w => (w[0] || '')).join('').toUpperCase();
+}
+
+function goPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('active'));
+  document.getElementById('pg-' + id).classList.add('active');
+  btn.classList.add('active');
+  renderAll();
+}
+
+function openOv(id) { document.getElementById('ov-' + id).classList.add('open'); }
+function closeOv(id) { document.getElementById('ov-' + id).classList.remove('open'); }
+function closeOvOut(e, id) { if (e.target === document.getElementById('ov-' + id)) closeOv(id); }
+
+function openDetay(id) {
+  const m = db.musteriler.find(x => x.id === id);
+  if (!m) return;
+  document.getElementById('dpTitle').textContent = m.ad;
+  const turLabel = m.tur === 'satis' ? 'Satış' : m.tur === 'kiralama' ? 'Kiralama' : 'Atölye';
+  const durumLabel = m.durum === 'bekliyor' ? 'Bekliyor' : m.durum === 'onaylı' ? 'Onaylı' : 'Teslim';
+  const musRandevular = db.randevular.filter(r => r.ad.toLowerCase() === m.ad.toLowerCase()).sort((a,b)=>a.tarih.localeCompare(b.tarih));
+  document.getElementById('dpBody').innerHTML = `
+    <div class="dp-av">${initials(m.ad)}</div>
+    <div class="card">
+      ${m.tel ? `<div class="dp-row"><span class="dp-label">Telefon</span><span class="dp-val"><a href="tel:${m.tel}" style="color:var(--blue);text-decoration:none;">${m.tel}</a></span></div>` : ''}
+      <div class="dp-row"><span class="dp-label">Hizmet türü</span><span class="dp-val">${turLabel}</span></div>
+      ${m.tarih ? `<div class="dp-row"><span class="dp-label">Düğün tarihi</span><span class="dp-val">${formatDate(m.tarih)}</span></div>` : ''}
+      ${m.beden ? `<div class="dp-row"><span class="dp-label">Beden</span><span class="dp-val">${m.beden}</span></div>` : ''}
+      <div class="dp-row"><span class="dp-label">Durum</span><span class="dp-val">${durumLabel}</span></div>
+      ${m.not ? `<div class="dp-row"><span class="dp-label">Notlar</span><span class="dp-val" style="max-width:60%;word-wrap:break-word;">${m.not}</span></div>` : ''}
+    </div>
+    ${musRandevular.length ? `
+    <div class="sec">Randevular</div>
+    <div class="card">
+      ${musRandevular.map(r => `
+        <div class="row">
+          <div class="rt">${r.saat}</div>
+          <div class="ri"><div class="rn">${formatDate(r.tarih)}</div><div class="rd">${r.turAd||r.tur}</div></div>
+        </div>`).join('')}
+    </div>` : ''}
+    <button class="btn-p" style="background:var(--red-l);color:var(--red-d);margin-top:16px;" onclick="delMusteri('${m.id}')">Müşteriyi sil</button>
+  `;
+  document.getElementById('detayPanel').classList.add('open');
+}
+
+function closeDetay() {
+  document.getElementById('detayPanel').classList.remove('open');
+  renderAll();
+}
+
+/* ---- RENDER ---- */
+function renderAll() { renderAna(); renderMus(); renderStok(); renderFin(); }
+
+function renderAna() {
+  const bugunR = db.randevular.filter(x => x.tarih === TODAYSTR).length;
+  const aktif = db.musteriler.filter(x => x.durum !== 'teslim').length;
+  const bekleyen = db.musteriler.filter(x => x.durum === 'bekliyor').length;
+  const buAyGelir = db.islemler.filter(x => x.tur === 'gelir' && x.tarih && x.tarih.slice(0,7) === TODAYSTR.slice(0,7)).reduce((s,x) => s+Number(x.tutar), 0);
+
+  document.getElementById('metrikler').innerHTML =
+    `<div class="met"><div class="ml">Bugün randevu</div><div class="mv" style="color:var(--pink)">${bugunR}</div></div>` +
+    `<div class="met"><div class="ml">Aktif müşteri</div><div class="mv" style="color:var(--teal)">${aktif}</div></div>` +
+    `<div class="met"><div class="ml">Bekleyen</div><div class="mv" style="color:var(--amber)">${bekleyen}</div></div>` +
+    `<div class="met"><div class="ml">Bu ay gelir</div><div class="mv" style="color:var(--blue)">₺${Math.round(buAyGelir).toLocaleString('tr-TR')}</div></div>`;
+
+  const bugRandList = db.randevular.filter(x => x.tarih === TODAYSTR).sort((a,b) => a.saat.localeCompare(b.saat));
+  const bl = document.getElementById('bugunList');
+  bl.innerHTML = bugRandList.length ? bugRandList.map(x => `
+    <div class="row">
+      <div class="rt">${x.saat}</div>
+      <div class="ri"><div class="rn">${x.ad}</div><div class="rd">${x.turAd || x.tur}</div></div>
+      <span class="badge ${x.tur==='satis'?'bs':x.tur==='kiralama'?'bk':'ba'}">${x.tur==='satis'?'Satış':x.tur==='kiralama'?'Kiralama':'Atölye'}</span>
+      <button class="btn-del" onclick="delRandevu('${x.id}')">×</button>
+    </div>`).join('') : '<div class="empty">Bugün randevu yok</div>';
+
+  const yaklaşan = db.musteriler.filter(x => x.tarih && x.tarih > TODAYSTR).sort((a,b) => a.tarih.localeCompare(b.tarih)).slice(0,5);
+  const tl = document.getElementById('teslimList');
+  tl.innerHTML = yaklaşan.length ? yaklaşan.map(x => `
+    <div class="row">
+      <div class="rt" style="font-size:11px;">${formatDate(x.tarih).slice(0,-5)}</div>
+      <div class="ri"><div class="rn">${x.ad}</div><div class="rd">${x.beden ? 'Beden ' + x.beden : ''}</div></div>
+      <span class="badge ${x.durum==='bekliyor'?'bb':x.durum==='onaylı'?'bo':'bte'}">${x.durum==='bekliyor'?'Bekliyor':x.durum==='onaylı'?'Onaylı':'Teslim'}</span>
+    </div>`).join('') : '<div class="empty">Yaklaşan düğün yok</div>';
+}
+
+function renderMus(q) {
+  q = (q || '').toLowerCase();
+  let list = [...db.musteriler];
+  if (musFilter) list = list.filter(x => x.tur === musFilter);
+  if (q) list = list.filter(x => x.ad.toLowerCase().includes(q));
+  const el = document.getElementById('musList');
+  el.innerHTML = list.length ? list.map(x => `
+    <div class="row" style="cursor:pointer;" onclick="openDetay('${x.id}')">
+      <div class="av">${initials(x.ad)}</div>
+      <div class="ri">
+        <div class="rn">${x.ad}</div>
+        <div class="rd">${x.tarih ? formatDate(x.tarih) : '—'} · <span class="badge ${x.tur==='satis'?'bs':x.tur==='kiralama'?'bk':'ba'}" style="padding:1px 6px;">${x.tur==='satis'?'Satış':x.tur==='kiralama'?'Kiralama':'Atölye'}</span></div>
+      </div>
+      <span class="badge ${x.durum==='bekliyor'?'bb':x.durum==='onaylı'?'bo':'bte'}">${x.durum==='bekliyor'?'Bekliyor':x.durum==='onaylı'?'Onaylı':'Teslim'}</span>
+    </div>`).join('') : '<div class="empty">Müşteri bulunamadı</div>';
+}
+
+function renderStok() {
+  const u = db.urunler;
+  const kirada = u.filter(x => x.durum === 'kirada').length;
+  document.getElementById('stokMet').innerHTML =
+    `<div class="met"><div class="ml">Toplam ürün</div><div class="mv" style="color:var(--pink)">${u.length}</div></div>` +
+    `<div class="met"><div class="ml">Kirada olan</div><div class="mv" style="color:var(--amber)">${kirada}</div></div>`;
+
+  const normal = u.filter(x => x.durum !== 'atolye');
+  const sl = document.getElementById('stokList');
+  sl.innerHTML = normal.length ? normal.map(x => {
+    const d = {label: x.durum==='mevcut-satis'?'Satış — Mevcut':x.durum==='mevcut-kira'?'Kira — Mevcut':'Kirada', cls: x.durum==='kirada'?'bte':'bo'};
+    return `<div class="row">
+      <div class="ri"><div class="rn">${x.ad} <span style="font-size:11px;color:var(--text2);">${x.kod||''}</span></div><div class="rd">${x.beden||''} ${x.fiyat?'· ₺'+Number(x.fiyat).toLocaleString('tr-TR'):''}</div></div>
+      <span class="badge ${d.cls}">${d.label}</span>
+      <button class="btn-del" onclick="delUrun('${x.id}')">×</button>
+    </div>`;
+  }).join('') : '<div class="empty">Ürün eklenmedi</div>';
+
+  const at = u.filter(x => x.durum === 'atolye');
+  const al = document.getElementById('atolyeList');
+  al.innerHTML = at.length ? at.map(x => `
+    <div class="row">
+      <div class="ri"><div class="rn">${x.ad}</div><div class="rd">${x.beden || 'Atölye siparişi'}</div></div>
+      <span class="badge ba">Atölyede</span>
+      <button class="btn-del" onclick="delUrun('${x.id}')">×</button>
+    </div>`).join('') : '<div class="empty">Atölye siparişi yok</div>';
+}
+
+function renderFin() {
+  const ay = TODAYSTR.slice(0,7);
+  const gelir = db.islemler.filter(x => x.tur==='gelir' && x.tarih && x.tarih.slice(0,7)===ay).reduce((s,x)=>s+Number(x.tutar),0);
+  const gider = db.islemler.filter(x => x.tur==='gider' && x.tarih && x.tarih.slice(0,7)===ay).reduce((s,x)=>s+Number(x.tutar),0);
+  const net = gelir - gider;
+
+  document.getElementById('finMet').innerHTML =
+    `<div class="met"><div class="ml">Bu ay gelir</div><div class="mv" style="color:var(--teal)">₺${Math.round(gelir).toLocaleString('tr-TR')}</div></div>` +
+    `<div class="met"><div class="ml">Bu ay gider</div><div class="mv" style="color:var(--red)">₺${Math.round(gider).toLocaleString('tr-TR')}</div></div>`;
+
+  document.getElementById('karCard').innerHTML =
+    `<div><div style="font-size:12px;color:var(--teal-d);margin-bottom:2px;">Net kâr (bu ay)</div><div style="font-size:22px;font-weight:700;color:${net>=0?'var(--teal)':'var(--red)'}">₺${Math.round(net).toLocaleString('tr-TR')}</div></div>` +
+    `<div style="text-align:right;"><div style="font-size:12px;color:var(--teal-d);">Toplam işlem</div><div style="font-size:16px;font-weight:600;color:var(--teal);">${db.islemler.length}</div></div>`;
+
+  const son = [...db.islemler].sort((a,b)=>(b.tarih||'').localeCompare(a.tarih||'')).slice(0,15);
+  const il = document.getElementById('islemList');
+  il.innerHTML = son.length ? son.map(x => `
+    <div class="fi-row">
+      <div><div style="font-size:14px;">${x.aciklama||x.tur}</div><div style="font-size:12px;color:var(--text2);">${formatDate(x.tarih)}</div></div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="ft ${x.tur==='gelir'?'plus':'minus'}">${x.tur==='gelir'?'+':'-'}₺${Math.round(Number(x.tutar)).toLocaleString('tr-TR')}</div>
+        <button class="btn-del" onclick="delIslem('${x.id}')">×</button>
+      </div>
+    </div>`).join('') : '<div class="empty">İşlem eklenmedi</div>';
+}
+
+/* ---- SAVE ---- */
+function saveRandevu() {
+  const ad = document.getElementById('r-ad').value.trim();
+  const tarih = document.getElementById('r-tarih').value;
+  const saat = document.getElementById('r-saat').value;
+  const sel = document.getElementById('r-tur');
+  const turAd = sel.options[sel.selectedIndex].text;
+  const tur = sel.value;
+  const not = document.getElementById('r-not').value.trim();
+  if (!ad || !tarih || !saat) { toast('Ad, tarih ve saat gerekli!', true); return; }
+  db.randevular.push({ id: uid(), ad, tarih, saat, tur, turAd, not });
+  save(); closeOv('randevu');
+  ['r-ad','r-not'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('r-tarih').value = '';
+  document.getElementById('r-saat').value = '';
+  toast('Randevu kaydedildi ✓'); renderAll();
+}
+
+function saveMusteri() {
+  const ad = document.getElementById('m-ad').value.trim();
+  if (!ad) { toast('Müşteri adı gerekli!', true); return; }
+  const m = {
+    id: uid(), ad,
+    tel: document.getElementById('m-tel').value.trim(),
+    tarih: document.getElementById('m-tarih').value,
+    tur: document.getElementById('m-tur').value,
+    beden: document.getElementById('m-beden').value.trim(),
+    durum: document.getElementById('m-durum').value,
+    not: document.getElementById('m-not').value.trim()
+  };
+  db.musteriler.push(m);
+  save(); closeOv('musteri');
+  ['m-ad','m-tel','m-beden','m-not'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('m-tarih').value = '';
+  toast('Müşteri kaydedildi ✓'); renderAll();
+}
+
+function saveUrun() {
+  const ad = document.getElementById('u-ad').value.trim();
+  if (!ad) { toast('Ürün adı gerekli!', true); return; }
+  db.urunler.push({
+    id: uid(), ad,
+    kod: document.getElementById('u-kod').value.trim(),
+    beden: document.getElementById('u-beden').value.trim(),
+    durum: document.getElementById('u-durum').value,
+    fiyat: document.getElementById('u-fiyat').value
+  });
+  save(); closeOv('urun');
+  ['u-kod','u-ad','u-beden','u-fiyat'].forEach(i => document.getElementById(i).value = '');
+  toast('Ürün kaydedildi ✓'); renderAll();
+}
+
+function saveIslem() {
+  const tutar = document.getElementById('i-tutar').value;
+  const tarih = document.getElementById('i-tarih').value;
+  if (!tutar || !tarih) { toast('Tutar ve tarih gerekli!', true); return; }
+  db.islemler.push({
+    id: uid(),
+    tur: document.getElementById('i-tur').value,
+    tutar, tarih,
+    aciklama: document.getElementById('i-aciklama').value.trim()
+  });
+  save(); closeOv('islem');
+  ['i-tutar','i-aciklama'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('i-tarih').value = '';
+  toast('İşlem kaydedildi ✓'); renderAll();
+}
+
+/* ---- DELETE ---- */
+function delRandevu(id) { if(!confirm('Bu randevuyu silmek istiyor musun?')) return; db.randevular = db.randevular.filter(x => x.id !== id); save(); toast('Silindi'); renderAll(); }
+function delMusteri(id) { if(!confirm('Bu müşteriyi silmek istiyor musun?')) return; db.musteriler = db.musteriler.filter(x => x.id !== id); save(); closeDetay(); toast('Müşteri silindi'); renderAll(); }
+function delUrun(id) { if(!confirm('Bu ürünü silmek istiyor musun?')) return; db.urunler = db.urunler.filter(x => x.id !== id); save(); toast('Silindi'); renderAll(); }
+function delIslem(id) { if(!confirm('Bu işlemi silmek istiyor musun?')) return; db.islemler = db.islemler.filter(x => x.id !== id); save(); toast('Silindi'); renderAll(); }
+
+/* ---- INIT ---- */
+const d = TODAY;
+document.getElementById('hdate').textContent = GUNLER[d.getDay()] + ', ' + d.getDate() + ' ' + AYLAR[d.getMonth()] + ' ' + d.getFullYear();
+load(); renderAll();
+</script>
+</body>
+</html>
